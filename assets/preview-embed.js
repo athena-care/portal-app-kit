@@ -66,6 +66,10 @@
       email: "preview@local.test",
       firstName: "Preview",
       lastName: "User",
+      title: role === "providers" ? "Psychologist" : "Team Member",
+      credentials: role === "providers"
+        ? [{ id: "00000000-0000-0000-0000-000000000003", code: "phd", label: "Ph.D." }]
+        : [],
       role: role,
       status: "active",
       roleRank: ROLE_RANK[role] ?? 0,
