@@ -433,14 +433,17 @@ Optional: `index.html` + `npx serve .` only if the author uses Cursor with a ter
 
 ## Identity — AthenaMe
 
-```javascript
-AthenaMe.ready().then(function (me) {
-  if (!me) return;
-  if (AthenaMe.hasMinRole(me, "managers")) { /* show manager UI */ }
-});
-```
+In Back Office, `await AthenaMe.ready()` reads the signed-in viewer from `GET /api/me` using the Portal session cookie. Same-origin apps can also call the endpoint directly. In Claude artifact previews, the helper supplies a synthetic viewer from the **Preview as** selector.
 
-Roles (descending): `admin` > `board` > `executive` > `managers` > `providers` > `staff`. Client-side checks are **UX only**.
+- `me.role` and `me.roleRank` support role-based UI. Use `AthenaMe.hasMinRole(me, "managers")` for minimum-role checks. Enforce access to protected data and actions on the server.
+- `me.title` is the account's job title, with an empty string for an unset title.
+- `me.credentials` contains `{ id, code, label }` objects for the `providers` role. Use `me.credentials.map(c => c.label)` for display. Other roles and providers with no saved credentials receive an empty array.
+
+Roles in descending order are `admin` > `board` > `executive` > `managers` > `providers` > `staff` > `guest`.
+
+### Published provider profiles
+
+In Back Office, fetch `GET /api/cms/public/v1/people` and read the `people` array. The endpoint is public and requires no API key. It includes names, photos, bios, specialties, credentials, and location IDs. For a directory, filter on `show_in_directory`. Use the CMS person's `id` as the profile key. Portal's `me.userId` identifies the account, so use an explicit mapping if the app needs to connect the two. Use fixture profiles in the Claude artifact preview.
 
 ---
 
